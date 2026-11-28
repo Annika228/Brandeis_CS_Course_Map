@@ -1,0 +1,8 @@
+services:
+  backend:
+    build: .
+    container_name: brandeis-course-scraper
+    volumes:
+      - ./backend/data:/app/backend/data
+    working_dir: /app
+    command: make normalize
