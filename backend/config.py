@@ -15,8 +15,9 @@ GENERATED_MAP_HTML = BACKEND_DIR.parent / "map" / "course_map.html"
 
 # The original map stays unchanged; approved output is written separately.
 MAP_HTML = BACKEND_DIR.parent / "map" / "original" / "currentCourseMap.html"
-
 REGISTRAR_BASE = "https://registrar-prod.unet.brandeis.edu/registrar/schedule/"
+
+# NOTE UPDATE THESE
 DEFAULT_TERM = "1271"   # the 'strm' value in the registrar URL. This is the semester
 SUBJECT = "1400"        # COSI
 
