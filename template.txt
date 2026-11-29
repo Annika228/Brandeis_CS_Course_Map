@@ -1,0 +1,26 @@
+# Course map review
+There are {{count}} suggestions to review.
+
+Template:
+name: Data Structures & Fundamentals
+code: COSI 21a
+id: 21a
+desc: Covers the design and analysis of algorithms and data structures
+pAnd: [12b]
+pOr: []
+tags: ['dl', 'sn']
+entry: false
+track: theory
+core: both
+note: COSI 12b
+
+
+Edit the generated review file in a text editor:
+- Keep suggestions you approve. Remove a suggestion's entire block to skip it.
+- For a new course, set track to theory, sw_hci, ai_ml, comp_ling, or systems.
+- Tags and prerequisites use bracketed, comma-separated lists; use [] for none.
+- Core can be both, bs, or blank. Entry should be true or false.
+- Suggestions remaining in the file will be approved after validation.
+- Save the file, close the editor, and return to the terminal.
+
+{{suggestions}}

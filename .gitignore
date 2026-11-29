@@ -1,24 +1,4 @@
-# Dependencies
-node_modules/
-.venv/
-
-# Build output
-dist/
-build/
-
-# Environment variables
-.env
-.env.*
-!.env.example
-
-# IDE
-.vscode/
-.idea/
-
-# Operating system
-.DS_Store
-Thumbs.db
-
-# Logs
-*.log
-npm-debug.log*
+__pycache__/
+*.pyc
+backend/data/cs_courses_raw.json
+backend/data/cs_courses_normalized.json

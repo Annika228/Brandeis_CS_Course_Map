@@ -1,156 +1,164 @@
-
 import json
 import re
 import time
-from pathlib import Path
+from datetime import date
 from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
 
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parent
-
-OUTPUT_DIR = BASE_DIR / "data"
-RAW_FILE = OUTPUT_DIR / "cs_courses_raw.json"
-
-
-BASE_URL = "https://registrar-prod.unet.brandeis.edu/registrar/schedule/"
-
-CS_CATALOG_URL = (
-    "https://registrar-prod.unet.brandeis.edu/registrar/schedule/search?"
-    "strm=1271&view=all&status=&subject=1400&time=time"
-    "&day=mon&day=tues&day=wed&day=thurs&day=fri"
-    "&start_time=07%3A00%3A00&end_time=22%3A30%3A00"
-    "&block=&keywords=&order=class&search=Search"
-    "&subsequent=1&page="
-)
-
+import config
 
 session = requests.Session()
+session.headers["User-Agent"] = config.USER_AGENT
+
+PREREQ_RE = re.compile(
+    r"(?i:prerequisites?)\s*:\s*(.*?)(?:\.\s+(?=[A-Z])|\.?\s*$)"
+)
+
+# Paragraphs that are definitely not the description
+NOT_DESCRIPTION = ("prerequisite", "usually offered", "cross-list", "corequisite")
 
 
-def scrape_course_links(catalog_url):
+def search_url(term, page=""):
+    return (
+        f"{config.REGISTRAR_BASE}search?"
+        f"strm={term}&view=all&status=&subject={config.SUBJECT}&time=time"
+        "&day=mon&day=tues&day=wed&day=thurs&day=fri"
+        "&start_time=07%3A00%3A00&end_time=22%3A30%3A00"
+        "&block=&keywords=&order=class&search=Search"
+        f"&subsequent=1&page={page}"
+    )
 
-    response = session.get(catalog_url, timeout=20)
+
+def get_soup(url):
+    response = session.get(url, timeout=20)
     response.raise_for_status()
+    return BeautifulSoup(response.text, "html.parser")
 
-    soup = BeautifulSoup(response.text, "html.parser")
 
-    courses = []
+def parse_course_links(soup):
+    """{course_id: detail_url} for every course link on one results page."""
+    links = {}
 
     for link in soup.select("a.def"):
-
         course_id = link.get("name")
-        href = link.get("href", "")
+        match = re.search(r"popUp\(['\"]([^'\"]+)", link.get("href", ""))
 
-        match = re.search(
-            r"popUp\(['\"]([^'\"]+)",
-            href
-        )
+        if course_id and match:
+            links[course_id] = urljoin(config.REGISTRAR_BASE, match.group(1))
 
-        if not match or not course_id:
-            continue
+    return links
 
-        detail_url = urljoin(BASE_URL, match.group(1))
 
-        courses.append({
-            "course_id": course_id,
-            "detail_url": detail_url
-        })
+def scrape_course_links(term, max_pages=30):
+    """FIX: the old version fetched only one page. This keeps going until a
+    page adds nothing new. (Not tested against the live site.)"""
+    found = {}
 
-    return courses
+    for page in [""] + list(range(2, max_pages + 1)):
+        soup = get_soup(search_url(term, page))
+        new = {k: v for k, v in parse_course_links(soup).items() if k not in found}
+
+        if not new:
+            break
+
+        found.update(new)
+        time.sleep(config.REQUEST_DELAY_SECONDS)
+
+    return [{"course_id": k, "detail_url": v} for k, v in found.items()]
+
+
+def extract_prerequisites(text):
+    match = PREREQ_RE.search(text)
+    return match.group(1).strip() if match else None
 
 
 def scrape_course_details(course):
 
-    response = session.get(
-        course["detail_url"],
-        timeout=20
-    )
+    soup = get_soup(course["detail_url"])
 
-    response.raise_for_status()
-
-    soup = BeautifulSoup(response.text, "html.parser")
-
-    # Course name
     title_tag = soup.select_one("#coursepage h2")
-
     course_name = None
 
     if title_tag:
-
         title_text = title_tag.get_text(" ", strip=True)
-
         course_name = re.sub(
             r"^" + re.escape(course["course_id"]) + r"\s*[—–-]\s*",
             "",
             title_text
         ).strip()
 
-    # Original prerequisite text
     prerequisites_raw = None
+    description_candidates = []
 
     for p in soup.select("#coursepage p"):
-
         text = p.get_text(" ", strip=True)
 
-        match = re.search(
-            r"Prerequisites?\s*:\s*(.*?)(?:\.|$)",
-            text,
-            re.IGNORECASE
-        )
+        found = extract_prerequisites(text)
+        if found and prerequisites_raw is None:
+            prerequisites_raw = found
+            continue
 
-        if match:
-            prerequisites_raw = match.group(1).strip()
-            break
+        if text and not text.lower().startswith(NOT_DESCRIPTION):
+            description_candidates.append(text)
+
+    # Best guess: the longest remaining paragraph. Check this one by eye.
+    description = max(description_candidates, key=len) if description_candidates else None
 
     return {
         "course_name": course_name,
-        "course_id": course["course_id"],
-        "prerequisites_raw": prerequisites_raw
+        "prerequisites_raw": prerequisites_raw,
+        "description": description,
     }
 
 
-def scrape_all_courses():
+def scrape_all_courses(term=None):
 
-    courses = scrape_course_links(CS_CATALOG_URL)
+    term = term or config.DEFAULT_TERM
+    courses = scrape_course_links(term)
+
+    print(f"Term {term}: found {len(courses)} courses.\n")
 
     results = []
 
-    print(f"Found {len(courses)} courses.\n")
-
     for index, course in enumerate(courses, start=1):
 
+        record = {"course_id": course["course_id"]}
+
         try:
-
-            details = scrape_course_details(course)
-
-            results.append(details)
-
-            print(
-                f"[{index}/{len(courses)}] "
-                f"{details['course_id']}: "
-                f"{details['course_name']}"
-            )
-
-            time.sleep(0.5)
+            record.update(scrape_course_details(course))
+            print(f"[{index}/{len(courses)}] {record['course_id']}: {record['course_name']}")
 
         except requests.RequestException as e:
-
+            # Keep the course anyway: it IS offered, even if its page failed.
+            record.update({
+                "course_name": None,
+                "prerequisites_raw": None,
+                "description": None,
+                "scrape_error": str(e),
+            })
             print(f"Error scraping {course['course_id']}: {e}")
 
-    return results
+        results.append(record)
+        time.sleep(config.REQUEST_DELAY_SECONDS)
 
-def save_raw_json(results):
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    return {
+        "term": term,
+        "scraped_at": date.today().isoformat(),
+        "courses": results,
+    }
 
-    with open(RAW_FILE, "w", encoding="utf-8") as file:
-        json.dump(results, file, indent=4, ensure_ascii=False)
 
-    print(f"Saved {len(results)} courses to {RAW_FILE}")
+def save_raw_json(data, path=None):
+    path = path or config.RAW_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(data, file, indent=4, ensure_ascii=False)
+
+    print(f"Saved {len(data['courses'])} courses to {path}")
+
 
 if __name__ == "__main__":
-    results = scrape_all_courses()
-    save_raw_json(results, RAW_FILE)
+    save_raw_json(scrape_all_courses())

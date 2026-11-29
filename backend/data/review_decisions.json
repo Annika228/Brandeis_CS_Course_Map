@@ -1,0 +1,187 @@
+{
+  "new_course:COSI 109A": {
+    "decision": "approved",
+    "fingerprint": "b9745f672e2d",
+    "kind": "new_course",
+    "course_id": "COSI 109A",
+    "source_html_id": "109a",
+    "html_id": "109a",
+    "code": "COSI 109A",
+    "name": "Introduction to Generative Artificial Intelligence",
+    "description": "Offers a comprehensive introduction to generative artificial intelligence (Gen AI) for students with some programming experience, providing a technical overview of the interdisciplinary methods required to construct and use Gen AI systems. Gen AI is discussed in the context of both past and present methods for AI and explored from the perspectives of users and system developers. The course readings cover past and current events related to AI and its impact. Ethical considerations are discussed throughout, and the course concludes with an exploration of the impacts of Gen AI systems on society and possible futures for AI. Students will learn to build and experiment with each of the major components of Gen AI systems (prompts, tools, and functions, etc.) on top of existing large language models. Students will complete a substantial final project demonstrating mastery of Gen AI systems. Usually offered every year.",
+    "desc": "Offers a comprehensive introduction to generative artificial intelligence (Gen AI) for students with some programming experience, providing a technical overview of the interdisciplinary methods required to construct and use Gen AI systems. Gen AI is discussed in the context of both past and present methods for AI and explored from the perspectives of users and system developers. The course readings cover past and current events related to AI and its impact. Ethical considerations are discussed throughout, and the course concludes with an exploration of the impacts of Gen AI systems on society and possible futures for AI. Students will learn to build and experiment with each of the major components of Gen AI systems (prompts, tools, and functions, etc.) on top of existing large language models. Students will complete a substantial final project demonstrating mastery of Gen AI systems. Usually offered every year.",
+    "tags": [],
+    "raw": "COSI 10a, 12b, or 13a",
+    "extras": [],
+    "current": null,
+    "pAnd": [],
+    "pOr": [
+      "10a",
+      "12b",
+      "13a"
+    ],
+    "track": "ai_ml",
+    "core": "",
+    "entry": "false",
+    "note": ""
+  },
+  "new_course:COSI 122A": {
+    "decision": "approved",
+    "fingerprint": "acddb2692142",
+    "kind": "new_course",
+    "course_id": "COSI 122A",
+    "source_html_id": "122a",
+    "html_id": "122a",
+    "code": "COSI 122A",
+    "name": "Computer Architecture",
+    "description": "Explores the internal organization and operation of modern computer systems, from binary data representation to the execution of high-level programs on contemporary hardware. Students develop a systems-level understanding of the interaction between hardware and software, memory management, and performance optimization, while learning why computer architecture is essential for building efficient, reliable, and high-performance computing systems. Usually offered every year.",
+    "desc": "Explores the internal organization and operation of modern computer systems, from binary data representation to the execution of high-level programs on contemporary hardware. Students develop a systems-level understanding of the interaction between hardware and software, memory management, and performance optimization, while learning why computer architecture is essential for building efficient, reliable, and high-performance computing systems. Usually offered every year.",
+    "tags": [],
+    "raw": "COSI 12b",
+    "extras": [],
+    "current": null,
+    "pAnd": [
+      "12b"
+    ],
+    "pOr": [],
+    "track": "systems",
+    "core": "",
+    "entry": "false",
+    "note": "COSI 12b"
+  },
+  "new_course:COSI 137A": {
+    "decision": "approved",
+    "fingerprint": "6037a4e56407",
+    "kind": "new_course",
+    "course_id": "COSI 137A",
+    "source_html_id": "137a",
+    "html_id": "137a",
+    "code": "COSI 137A",
+    "name": "Agentic Programming",
+    "description": "Introduces the design and development of autonomous AI agents using large language models. Topics include reasoning and planning, tool use, retrieval-augmented generation, memory, workflow orchestration, multi-agent systems, evaluation, and safety. Students build and evaluate agentic systems through programming assignments and a final project. Usually offered every year.",
+    "desc": "Introduces the design and development of autonomous AI agents using large language models. Topics include reasoning and planning, tool use, retrieval-augmented generation, memory, workflow orchestration, multi-agent systems, evaluation, and safety. Students build and evaluate agentic systems through programming assignments and a final project. Usually offered every year.",
+    "tags": [],
+    "raw": "COSI 21a, COSI 109a, or COSI 114a, and graduate or advanced undergraduate standing in Computer Science",
+    "extras": [],
+    "current": null,
+    "pAnd": [],
+    "pOr": [
+      "21a",
+      "109a",
+      "114a"
+    ],
+    "track": "ai_ml",
+    "core": "",
+    "entry": "false",
+    "note": "COSI 21a, COSI 109a, or COSI 114a, and graduate or advanced undergraduate standing in Computer Science"
+  },
+  "new_course:COSI 217B": {
+    "decision": "approved",
+    "fingerprint": "06901683f57e",
+    "kind": "new_course",
+    "course_id": "COSI 217B",
+    "source_html_id": "217b",
+    "html_id": "217b",
+    "code": "COSI 217B",
+    "name": "System Design for Machine Learning and Natural Language Processing",
+    "description": null,
+    "desc": "",
+    "tags": [],
+    "raw": "At least one of the following: COSI 115b, COSI 123a, or COSI 165b",
+    "extras": [],
+    "current": null,
+    "pAnd": [],
+    "pOr": [
+      "115b",
+      "123a",
+      "165b"
+    ],
+    "track": "ai_ml",
+    "core": "",
+    "entry": "false",
+    "note": "At least one of the following: COSI 115b, COSI 123a, or COSI 165b"
+  },
+  "prereq_change:COSI 12B": {
+    "decision": "approved",
+    "fingerprint": "702c1577c762",
+    "kind": "prereq_change",
+    "course_id": "COSI 12B",
+    "source_html_id": "12b",
+    "html_id": "12b",
+    "code": "COSI 12B",
+    "name": "Advanced Programming Techniques in Java",
+    "description": null,
+    "desc": "Studies advanced programming using Java, covering software engineering concepts, object-oriented design, design patterns, and professional best practices. A required foundation course for more advanced study.",
+    "tags": [],
+    "raw": "COSI 10a or successful completion of the COSI online placement exam",
+    "extras": [],
+    "current": {
+      "pAnd": [],
+      "pOr": []
+    },
+    "pAnd": [],
+    "pOr": [],
+    "track": "theory",
+    "core": "both",
+    "entry": "false",
+    "note": ""
+  },
+  "prereq_change:COSI 141A": {
+    "decision": "approved",
+    "fingerprint": "a4dc5bf63023",
+    "kind": "prereq_change",
+    "course_id": "COSI 141A",
+    "source_html_id": "141a",
+    "html_id": "141a",
+    "code": "COSI 141A",
+    "name": "System and Network Security",
+    "description": "Covers network and systems security, including cryptographic techniques, common attacks (malware, exploitation, DoS), and defenses (firewalls, intrusion detection, proxies). Students will explore security challenges in protocols like DNS and email, as well as modern threats. Through theory and hands-on exercises, they will develop skills to assess and implement security solutions. Usually offered every year.",
+    "desc": "Covers network and systems security, including cryptographic techniques, common attacks (malware, exploitation, DoS), and defenses (firewalls, intrusion detection, proxies). Students will explore security challenges in protocols like DNS and email, as well as modern threats. Through theory and hands-on exercises, they will develop skills to assess and implement security solutions. Usually offered every year.",
+    "tags": [],
+    "raw": "COSI 131a and a working knowledge of Python and C programming",
+    "extras": [],
+    "current": {
+      "pAnd": [
+        "131a"
+      ],
+      "pOr": []
+    },
+    "pAnd": [
+      "131a"
+    ],
+    "pOr": [],
+    "track": "systems",
+    "core": "",
+    "entry": "false",
+    "note": ""
+  },
+  "prereq_change:COSI 230B": {
+    "decision": "approved",
+    "fingerprint": "0d24d5b87b55",
+    "kind": "prereq_change",
+    "course_id": "COSI 230B",
+    "source_html_id": "230b",
+    "html_id": "230b",
+    "code": "COSI 230B",
+    "name": "Natural Language Annotation for Machine Learning",
+    "description": null,
+    "desc": "Covers corpus linguistics and the annotation of language data for machine learning, where students build, train, test, and revise their own corpus.",
+    "tags": [],
+    "raw": "Either COSI 115b, or COSI 114a plus concurrent enrollment in COSI 115b",
+    "extras": [],
+    "current": {
+      "pAnd": [],
+      "pOr": [
+        "115b"
+      ]
+    },
+    "pAnd": [],
+    "pOr": [
+      "115b"
+    ],
+    "track": "comp_ling",
+    "core": "",
+    "entry": "false",
+    "note": ""
+  }
+}

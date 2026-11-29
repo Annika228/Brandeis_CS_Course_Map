@@ -1,0 +1,174 @@
+# Course map review
+There are 7 suggestions to review.
+
+Template:
+name: Data Structures & Fundamentals
+code: COSI 21a
+id: 21a
+desc: Covers the design and analysis of algorithms and data structures
+pAnd: [12b]
+pOr: []
+tags: ['dl', 'sn']
+entry: false
+track: theory
+core: both
+note: COSI 12b
+
+
+Edit the generated review file in a text editor:
+- Keep suggestions you approve. Remove a suggestion's entire block to skip it.
+- For a new course, set track to theory, sw_hci, ai_ml, comp_ling, or systems.
+- Tags and prerequisites use bracketed, comma-separated lists; use [] for none.
+- Core can be both, bs, or blank. Entry should be true or false.
+- Suggestions remaining in the file will be approved after validation.
+- Save the file, close the editor, and return to the terminal.
+
+[1/7] NEW COURSE: COSI 109A - Introduction to Generative Artificial Intelligence
+
+Registrar says: COSI 10a, 12b, or 13a
+Parser status: parsed
+Parser suggests: pAnd=[] pOr=['10a', '12b', '13a']
+
+name: Introduction to Generative Artificial Intelligence
+code: COSI 109A
+id: 109a
+desc: Offers a comprehensive introduction to generative artificial intelligence (Gen AI) for students with some programming experience, providing a technical overview of the interdisciplinary methods required to construct and use Gen AI systems. Gen AI is discussed in the context of both past and present methods for AI and explored from the perspectives of users and system developers. The course readings cover past and current events related to AI and its impact. Ethical considerations are discussed throughout, and the course concludes with an exploration of the impacts of Gen AI systems on society and possible futures for AI. Students will learn to build and experiment with each of the major components of Gen AI systems (prompts, tools, and functions, etc.) on top of existing large language models. Students will complete a substantial final project demonstrating mastery of Gen AI systems. Usually offered every year.
+pAnd: []
+pOr: [10a, 12b, 13a]
+tags: []
+entry: false
+track: ai_ml
+core: 
+note: 
+
+
+-----------------------------------------------------------------
+
+[2/7] NEW COURSE: COSI 122A - Computer Architecture
+
+Registrar says: COSI 12b
+Parser status: parsed
+Parser suggests: pAnd=['12b'] pOr=[]
+
+name: Computer Architecture
+code: COSI 122A
+id: 122a
+desc: Explores the internal organization and operation of modern computer systems, from binary data representation to the execution of high-level programs on contemporary hardware. Students develop a systems-level understanding of the interaction between hardware and software, memory management, and performance optimization, while learning why computer architecture is essential for building efficient, reliable, and high-performance computing systems. Usually offered every year.
+pAnd: [12b]
+pOr: []
+tags: []
+entry: false
+track: systems
+core: 
+note: COSI 12b
+
+
+-----------------------------------------------------------------
+
+[3/7] NEW COURSE: COSI 137A - Agentic Programming
+
+Registrar says: COSI 21a, COSI 109a, or COSI 114a, and graduate or advanced undergraduate standing in Computer Science
+Parser status: needs_review
+Parser suggests: Could not parse prerequisites.
+
+name: Agentic Programming
+code: COSI 137A
+id: 137a
+desc: Introduces the design and development of autonomous AI agents using large language models. Topics include reasoning and planning, tool use, retrieval-augmented generation, memory, workflow orchestration, multi-agent systems, evaluation, and safety. Students build and evaluate agentic systems through programming assignments and a final project. Usually offered every year.
+pAnd: []
+pOr: [21a, 109a, 114a]
+tags: []
+entry: false
+track: ai_ml
+core: 
+note: COSI 21a, COSI 109a, or COSI 114a, and graduate or advanced undergraduate standing in Computer Science
+
+
+-----------------------------------------------------------------
+
+[4/7] NEW COURSE: COSI 217B - System Design for Machine Learning and Natural Language Processing
+
+Registrar says: At least one of the following: COSI 115b, COSI 123a, or COSI 165b
+Parser status: parsed
+Parser suggests: pAnd=[] pOr=['115b', '123a', '165b']
+
+name: System Design for Machine Learning and Natural Language Processing
+code: COSI 217B
+id: 217b
+desc: 
+pAnd: []
+pOr: [115b, 123a, 165b]
+tags: []
+entry: false
+track: ai_ml
+core: 
+note: At least one of the following: COSI 115b, COSI 123a, or COSI 165b
+
+
+-----------------------------------------------------------------
+
+[5/7] PREREQ CHANGE: COSI 12B - Advanced Programming Techniques in Java
+
+Registrar says: COSI 10a or successful completion of the COSI online placement exam
+Parser status: needs_review
+Map has now: pAnd=[] pOr=[]
+Parser suggests: Could not parse prerequisites.
+
+name: Advanced Programming Techniques in Java
+code: COSI 12B
+id: 12b
+desc: Studies advanced programming using Java, covering software engineering concepts, object-oriented design, design patterns, and professional best practices. A required foundation course for more advanced study.
+pAnd: []
+pOr: []
+tags: []
+entry: false
+track: theory 
+core: both
+note: 
+
+
+-----------------------------------------------------------------
+
+[6/7] PREREQ CHANGE: COSI 141A - System and Network Security
+
+Registrar says: COSI 131a and a working knowledge of Python and C programming
+Parser status: needs_review
+Map has now: pAnd=['131a'] pOr=[]
+Parser suggests: Could not parse prerequisites.
+
+name: System and Network Security
+code: COSI 141A
+id: 141a
+desc: Covers network and systems security, including cryptographic techniques, common attacks (malware, exploitation, DoS), and defenses (firewalls, intrusion detection, proxies). Students will explore security challenges in protocols like DNS and email, as well as modern threats. Through theory and hands-on exercises, they will develop skills to assess and implement security solutions. Usually offered every year.
+pAnd: [131a]
+pOr: []
+tags: []
+entry: false
+track: systems 
+core: 
+note: 
+
+
+-----------------------------------------------------------------
+
+[7/7] PREREQ CHANGE: COSI 230B - Natural Language Annotation for Machine Learning
+
+Registrar says: Either COSI 115b, or COSI 114a plus concurrent enrollment in COSI 115b
+Parser status: needs_review
+Map has now: pAnd=[] pOr=['115b']
+Parser suggests: Could not parse prerequisites.
+
+name: Natural Language Annotation for Machine Learning
+code: COSI 230B
+id: 230b
+desc: Covers corpus linguistics and the annotation of language data for machine learning, where students build, train, test, and revise their own corpus.
+pAnd: []
+pOr: [115b]
+tags: []
+entry: false
+track: comp_ling
+core: 
+note: 
+
+
+-----------------------------------------------------------------

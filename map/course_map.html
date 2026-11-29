@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<!-- saved from url=(0065)https://www.brandeis.edu/computer-science/courses/course-map.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COSI Course Map</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#090e1a;--surf:#111827;--surf2:#1a2540;--bord:#1e2e4a;--bord2:#2a3d5e;
+  --text:#dde8f8;--text2:#7a98be;--text3:#3d5270;
+  --core:#3b82f6;--theory:#657BEC;--ai:#34d399;--sys:#fbbf24;
+  --sw:#9ca3af;--ling:#f472b6;--other:#4b5563;
+  --ba-color:#f59e0b;--bs-color:#818cf8;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ── TOP BAR ── */
+.topbar{background:var(--surf);border-bottom:1px solid var(--bord);padding:9px 18px;display:flex;align-items:center;gap:12px;flex-shrink:0;flex-wrap:wrap}
+.app-title{font-size:1rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.app-sub{font-size:.68rem;color:#8fa9c4;white-space:nowrap}
+.spacer{flex:1;min-width:4px}
+
+/* track filters */
+.filters{display:flex;gap:5px;flex-wrap:wrap}
+.fbtn{padding:3px 10px;border-radius:999px;border:1.5px solid transparent;font-size:.68rem;font-weight:700;cursor:pointer;letter-spacing:.02em;transition:opacity .15s;white-space:nowrap}
+.fbtn:hover{opacity:.8}
+.fbtn.on{border-color:rgba(255,255,255,.55)!important}
+
+/* degree toggle */
+.deg-group{display:flex;align-items:center;gap:6px;border-left:1px solid var(--bord2);padding-left:12px}
+.deg-label{font-size:.67rem;color:#7a98be;white-space:nowrap;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.deg-btns{display:flex;gap:4px}
+.dbtn{padding:3px 11px;border-radius:6px;border:1.5px solid var(--bord2);font-size:.68rem;font-weight:800;cursor:pointer;background:transparent;color:var(--text2);transition:all .15s;white-space:nowrap}
+.dbtn:hover{border-color:var(--text2)}
+.dbtn.on[data-deg="ba"]{background:#f59e0b22;border-color:var(--ba-color);color:var(--ba-color)}
+.dbtn.on[data-deg="bs"]{background:#818cf822;border-color:var(--bs-color);color:var(--bs-color)}
+.dbtn.on[data-deg=""]{background:var(--surf2);border-color:var(--bord2);color:var(--text2)}
+
+.search{padding:5px 11px;border-radius:8px;border:1px solid var(--bord2);background:var(--bg);color:var(--text);font-size:.76rem;width:170px;outline:none}
+.search:focus{border-color:var(--core)}
+.search::placeholder{color:var(--text3)}
+
+/* ── BODY ── */
+.body{flex:1;display:flex;min-height:0}
+.graph-scroll{flex:1;overflow:auto;cursor:grab;user-select:none}
+.graph-scroll:active{cursor:grabbing}
+svg.graph{display:block}
+
+/* ── DETAIL PANEL ── */
+.panel{width:0;overflow:hidden;background:var(--surf);border-left:1px solid var(--bord);transition:width .22s ease;flex-shrink:0}
+.panel.open{width:272px}
+.panel-inner{width:272px;height:100%;overflow-y:auto;padding:16px 14px 28px}
+.pclose{float:right;background:none;border:none;color:var(--text3);cursor:pointer;font-size:1rem;line-height:1;padding:0}
+.pclose:hover{color:var(--text)}
+.pbadge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.65rem;font-weight:800;letter-spacing:.05em;margin-bottom:7px}
+.pcode{font-size:.7rem;color:#7a98be;margin-bottom:2px}
+.pname{font-size:.88rem;font-weight:700;line-height:1.35;margin-bottom:12px}
+.ph{font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9fb8d1;margin:13px 0 5px}
+.pnote{font-size:.73rem;line-height:1.55;color:var(--text2);background:var(--surf2);border-radius:8px;padding:9px 11px;border:1px solid var(--bord)}
+.deg-pills{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.deg-pill{padding:2px 8px;border-radius:999px;font-size:.65rem;font-weight:800}
+.clink{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:7px;cursor:pointer;transition:background .1s;margin-bottom:2px}
+.clink:hover{background:var(--surf2)}
+.cdot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.ccode{font-size:.72rem;font-weight:700}
+.cname{font-size:.66rem;color:#7a98be;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.ortag{font-size:.58rem;color:#7a98be;margin-left:3px}
+.tagrow{display:flex;flex-wrap:wrap;gap:4px}
+.tag{padding:2px 6px;border-radius:4px;font-size:.63rem;font-weight:700;background:var(--surf2);color:var(--text2);border:1px solid var(--bord)}
+
+/* ── LEGEND ── */
+.legend{background:#0d1321;border-top:1px solid var(--bord2);padding:7px 18px;display:flex;gap:0;align-items:stretch;flex-shrink:0;flex-wrap:wrap}
+.leg-section{display:flex;align-items:center;gap:10px;padding:0 16px;flex-wrap:wrap}
+.leg-section:first-child{padding-left:0}
+.leg-section+.leg-section{border-left:1px solid var(--bord2)}
+.leg-title{font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9fb8d1;white-space:nowrap}
+.li{display:flex;align-items:center;gap:5px;color:#c3d9ef;font-size:.72rem}
+.lrect{width:13px;height:13px;border-radius:3px;flex-shrink:0}
+.lsolid{width:24px;height:2.5px;background:#6b8fae;flex-shrink:0}
+.ldash{width:24px;height:0;border-top:2px dashed #6b8fae;flex-shrink:0}
+.lbadge{padding:1px 6px;border-radius:3px;font-size:.63rem;font-weight:800}
+.ldot-dash{width:24px;height:0;border-top:2px dashed #6b7280;flex-shrink:0}
+
+/* ── TOOLTIP ── */
+.tip{position:fixed;background:var(--surf2);border:1px solid var(--bord2);border-radius:8px;padding:7px 11px;pointer-events:none;z-index:999;display:none;max-width:240px}
+.tip-c{font-size:.78rem;font-weight:700;color:var(--text)}
+.tip-n{font-size:.68rem;color:var(--text2);margin-top:2px}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bord2);border-radius:3px}
+</style>
+</head>
+<body>
+
+
+<div class="topbar">
+  <div>
+    <div class="app-title">🎓 COSI Course Map</div>
+    <div class="app-sub">Click any course to trace prerequisites &amp; unlock paths · Drag to pan</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="filters" id="filters"><button class="fbtn on" style="background: rgb(30, 46, 74); color: rgb(122, 152, 190);">All</button><button class="fbtn" style="background: rgba(236, 101, 101, 0.133); color: rgb(236, 101, 101);">Core</button><button class="fbtn" style="background: rgba(101, 123, 236, 0.133); color: rgb(101, 123, 236);">Theory &amp; Prog.</button><button class="fbtn" style="background: rgba(101, 236, 168, 0.133); color: rgb(101, 236, 168);">AI / ML</button><button class="fbtn" style="background: rgba(236, 191, 101, 0.133); color: rgb(236, 191, 101);">Systems</button><button class="fbtn" style="background: rgba(101, 213, 236, 0.133); color: rgb(101, 213, 236);">Software Dev &amp; HCI</button><button class="fbtn" style="background: rgba(236, 101, 168, 0.133); color: rgb(236, 101, 168);">Comp. Linguistics</button></div>
+
+  <input class="search" id="search" type="text" placeholder="Search courses…">
+</div>
+
+<div class="body">
+  <div class="graph-scroll" id="gscroll">
+    <svg class="graph" id="gsvg" width="1170" height="1237"><defs><marker id="a-dim" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L0,6 L8,3 z" fill="#151f35"></path></marker><marker id="a-def" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L0,6 L8,3 z" fill="#2a3d5e"></path></marker><marker id="a-pre" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L0,6 L8,3 z" fill="#e5e7eb"></path></marker><marker id="a-unl" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L0,6 L8,3 z" fill="#A39475"></path></marker></defs><g><path d="M220,102 C248,102 232,102 260,102" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,216 490,216" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,102 C248,102 232,216 260,216" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,102 C248,102 232,159 260,159" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,900 490,900" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,102 C248,102 232,273 260,273" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,102 C248,102 232,501 260,501" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,102 C248,102 232,330 260,330" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,273 490,273" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,615 490,615" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,45 490,45" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,216 C338.8,216 371.2,45 490,45" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,102 C248,102 232,387 260,387" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,672 490,672" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,216 C338.8,216 371.2,672 490,672" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,729 490,729" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,216 C248,216 232,45 260,45" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,786 490,786" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,843 490,843" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,102 490,102" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,216 C338.8,216 371.2,102 490,102" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,102 C248,102 232,444 260,444" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,159 490,159" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,216 C338.8,216 371.2,159 490,159" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,501 C478,501 462,1014 490,1014" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,216 C440,216 500,387 720,387" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="5,3"></path><path d="M680,45 C708,45 692,387 720,387" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="5,3"></path><path d="M450,102 C478,102 462,330 490,330" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,159 C478,159 462,330 490,330" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,501 C478,501 462,1071 490,1071" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,387 490,387" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,159 C478,159 462,387 490,387" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,1128 490,1128" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,501 C478,501 462,1128 490,1128" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="5,3"></path><path d="M680,45 C708,45 692,444 720,444" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,45 C440,45 500,444 720,444" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="5,3"></path><path d="M220,102 C440,102 500,444 720,444" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="5,3"></path><path d="M450,501 C478,501 462,1185 490,1185" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M680,786 C708,786 692,102 720,102" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M680,786 C708,786 692,159 720,159" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M680,786 C708,786 692,216 720,216" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M680,786 C708,786 692,273 720,273" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M220,45 C338.8,45 371.2,444 490,444" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,159 C478,159 462,444 490,444" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,501 490,501" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,159 C478,159 462,501 490,501" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,159 C478,159 462,957 490,957" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="5,3"></path><path d="M450,501 C478,501 462,957 490,957" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="5,3"></path><path d="M450,273 C478,273 462,957 490,957" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="5,3"></path><path d="M450,216 C478,216 462,957 490,957" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="5,3"></path><path d="M680,672 C708,672 692,330 720,330" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M680,786 C798.8,786 831.2,45 950,45" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,273 C670,273 730,45 950,45" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="5,3"></path><path d="M910,102 C938,102 922,45 950,45" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="5,3"></path><path d="M680,501 C708,501 692,45 720,45" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,102 C478,102 462,558 490,558" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,159 C478,159 462,558 490,558" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M450,330 C478,330 462,558 490,558" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M680,1014 C708,1014 692,501 720,501" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="5,3"></path><path d="M680,1014 C708,1014 692,558 720,558" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M910,558 C938,558 922,102 950,102" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path><path d="M910,558 C938,558 922,159 950,159" fill="none" stroke="#243350" stroke-width="1.2" stroke-opacity="0.75" marker-end="url(#a-def)" stroke-dasharray="none"></path></g><g><g transform="translate(30,20)" data-id="10a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#657BEC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#657BEC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#657BEC" opacity="1">COSI 10a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Problem Solving in Python</text><text x="12" y="44" font-size="7.5" fill="#8fa9c4" opacity="1">DL</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(30,77)" data-id="12b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#657BEC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#657BEC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#657BEC" opacity="1">COSI 12b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Advanced Programming in Ja…</text><text x="12" y="44" font-size="7.5" fill="#8fa9c4" opacity="1">DL·WI</text><text x="182" y="16" font-size="7.5" font-weight="800" text-anchor="end" fill="#657BEC" letter-spacing=".08em">CORE</text><text x="182" y="26" font-size="7" font-weight="700" text-anchor="end" fill="#657BEC" opacity=".85">BA · BS</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(30,134)" data-id="13a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#657BEC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#657BEC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#657BEC" opacity="1">COSI 13a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Introduction to Programmin…</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(260,77)" data-id="21a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#657BEC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#657BEC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#657BEC" opacity="1">COSI 21a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Data Structures &amp; Fundamen…</text><text x="12" y="44" font-size="7.5" fill="#8fa9c4" opacity="1">DL</text><text x="182" y="16" font-size="7.5" font-weight="800" text-anchor="end" fill="#657BEC" letter-spacing=".08em">CORE</text><text x="182" y="26" font-size="7" font-weight="700" text-anchor="end" fill="#657BEC" opacity=".85">BA · BS</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(30,191)" data-id="29a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#657BEC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#657BEC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#657BEC" opacity="1">COSI 29a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Discrete Structures</text><text x="182" y="16" font-size="7.5" font-weight="800" text-anchor="end" fill="#657BEC" letter-spacing=".08em">CORE</text><text x="182" y="26" font-size="7" font-weight="700" text-anchor="end" fill="#657BEC" opacity=".85">BA · BS</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(30,248)" data-id="108a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65D5EC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65D5EC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65D5EC" opacity="1">COSI 108a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Designing and Analyzing Ga…</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,191)" data-id="101a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65ECA8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65ECA8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65ECA8" opacity="1">COSI 101a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Fundamentals of Artificial…</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(260,191)" data-id="103a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65D5EC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65D5EC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65D5EC" opacity="1">COSI 103a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Fundamentals of Software E…</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(260,134)" data-id="104a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65ECA8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65ECA8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65ECA8" opacity="1">COSI 104a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Introduction to Machine Le…</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,875)" data-id="106b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65D5EC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65D5EC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65D5EC" opacity="1">COSI 106b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Automation in Software Dev…</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(260,248)" data-id="107a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65D5EC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65D5EC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65D5EC" opacity="1">COSI 107a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Introduction to Computer S…</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(260,476)" data-id="114a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#EC65A8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#EC65A8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#EC65A8" opacity="1">COSI 114a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Fundamentals of NLP I</text><text x="12" y="44" font-size="7.5" fill="#8fa9c4" opacity="1">DL</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(260,305)" data-id="116a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65D5EC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65D5EC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65D5EC" opacity="1">COSI 116a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Information Visualization</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,248)" data-id="119a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65ECA8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65ECA8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65ECA8" opacity="1">COSI 119a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Autonomous Robotics</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,590)" data-id="120a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#ECBF65" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#ECBF65" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#ECBF65" opacity="1">COSI 120a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Topics in Computer Systems</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,20)" data-id="121b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#657BEC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#657BEC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#657BEC" opacity="1">COSI 121b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Structure &amp; Interpretation…</text><text x="182" y="16" font-size="7.5" font-weight="800" text-anchor="end" fill="#657BEC" letter-spacing=".08em">CORE</text><text x="182" y="26" font-size="7" font-weight="700" text-anchor="end" fill="#657BEC" opacity=".85">BS</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(260,362)" data-id="125a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65D5EC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65D5EC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65D5EC" opacity="1">COSI 125a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Human-Computer Interaction</text><text x="12" y="44" font-size="7.5" fill="#8fa9c4" opacity="1">OC</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,647)" data-id="127b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#ECBF65" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#ECBF65" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#ECBF65" opacity="1">COSI 127b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Database Management Systems</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,704)" data-id="128a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#ECBF65" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#ECBF65" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#ECBF65" opacity="1">COSI 128a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Introduction to Computer N…</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(260,20)" data-id="130a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#657BEC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#657BEC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#657BEC" opacity="1">COSI 130a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Theory of Computation</text><text x="182" y="16" font-size="7.5" font-weight="800" text-anchor="end" fill="#657BEC" letter-spacing=".08em">CORE</text><text x="182" y="26" font-size="7" font-weight="700" text-anchor="end" fill="#657BEC" opacity=".85">BS</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,761)" data-id="131a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#ECBF65" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#ECBF65" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#ECBF65" opacity="1">COSI 131a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Fundamentals of Computer S…</text><text x="12" y="44" font-size="7.5" fill="#8fa9c4" opacity="1">DL</text><text x="182" y="16" font-size="7.5" font-weight="800" text-anchor="end" fill="#ECBF65" letter-spacing=".08em">CORE</text><text x="182" y="26" font-size="7" font-weight="700" text-anchor="end" fill="#ECBF65" opacity=".85">BA · BS</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,818)" data-id="143b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#ECBF65" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#ECBF65" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#ECBF65" opacity="1">COSI 143b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Data Management for Data S…</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,77)" data-id="150a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#657BEC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#657BEC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#657BEC" opacity="1">COSI 150a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Compiler Design</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(260,419)" data-id="153a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65D5EC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65D5EC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65D5EC" opacity="1">COSI 153a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Mobile and Web Development</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,134)" data-id="180a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#657BEC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#657BEC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#657BEC" opacity="1">COSI 180a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Algorithms</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,989)" data-id="115b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#EC65A8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#EC65A8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#EC65A8" opacity="1">COSI 115b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Fundamentals of NLP II</text><text x="12" y="44" font-size="7.5" fill="#8fa9c4" opacity="1">DL</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(720,362)" data-id="112a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#EC65A8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#EC65A8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#EC65A8" opacity="1">COSI 112a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Modal, Temporal &amp; Spatial …</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,305)" data-id="123a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65ECA8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65ECA8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65ECA8" opacity="1">COSI 123a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Statistical Machine Learni…</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,1046)" data-id="124a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#EC65A8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#EC65A8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#EC65A8" opacity="1">COSI 124a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Information Extraction in …</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,362)" data-id="126a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65ECA8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65ECA8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65ECA8" opacity="1">COSI 126a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Unsupervised Learning &amp; Da…</text><text x="12" y="44" font-size="7.5" fill="#8fa9c4" opacity="1">OC</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,1103)" data-id="132a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#EC65A8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#EC65A8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#EC65A8" opacity="1">COSI 132a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Information Retrieval</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(720,419)" data-id="135b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#EC65A8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#EC65A8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#EC65A8" opacity="1">COSI 135b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Computational Semantics</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,1160)" data-id="136a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#EC65A8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#EC65A8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#EC65A8" opacity="1">COSI 136a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Automatic Speech Recogniti…</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(720,77)" data-id="141a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#ECBF65" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#ECBF65" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#ECBF65" opacity="1">COSI 141a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">System and Network Security</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(720,134)" data-id="142a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#ECBF65" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#ECBF65" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#ECBF65" opacity="1">COSI 142a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Embedded Systems Developme…</text><text x="12" y="44" font-size="7.5" fill="#8fa9c4" opacity="1">OC·WI</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(720,191)" data-id="146a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#ECBF65" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#ECBF65" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#ECBF65" opacity="1">COSI 146a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Principles of Computer Sys…</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(720,248)" data-id="147a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#ECBF65" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#ECBF65" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#ECBF65" opacity="1">COSI 147a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Distributed Systems</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,419)" data-id="159a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65ECA8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65ECA8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65ECA8" opacity="1">COSI 159a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Computer Vision</text><text x="12" y="44" font-size="7.5" fill="#8fa9c4" opacity="1">OC·WI</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,476)" data-id="165b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65ECA8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65ECA8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65ECA8" opacity="1">COSI 165b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Deep Learning</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,932)" data-id="166b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65D5EC" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65D5EC" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65D5EC" opacity="1">COSI 166b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Practicum in Computer Scie…</text><text x="12" y="44" font-size="7.5" fill="#8fa9c4" opacity="1">OC</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(720,305)" data-id="167a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#ECBF65" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#ECBF65" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#ECBF65" opacity="1">COSI 167a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Advanced Data Systems</text><text x="12" y="44" font-size="7.5" fill="#8fa9c4" opacity="1">OC</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(950,20)" data-id="144b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#ECBF65" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#ECBF65" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#ECBF65" opacity="1">COSI 144b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Adv. Topics in Security &amp; …</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(720,20)" data-id="149b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65ECA8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65ECA8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65ECA8" opacity="1">COSI 149b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Practical ML with Big Data</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(490,533)" data-id="212b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#65ECA8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#65ECA8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#65ECA8" opacity="1">COSI 212b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Interactive Machine Learni…</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(720,476)" data-id="230b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#EC65A8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#EC65A8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#EC65A8" opacity="1">COSI 230b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">NL Annotation for Machine …</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(720,533)" data-id="231a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#EC65A8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#EC65A8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#EC65A8" opacity="1">COSI 231a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Adv. ML Methods for NLP I</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(950,77)" data-id="232b" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#EC65A8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#EC65A8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#EC65A8" opacity="1">COSI 232b</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Adv. ML Methods for NLP II</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g><g transform="translate(950,134)" data-id="233a" style="cursor:pointer"><rect x="0" y="0" width="190" height="50" rx="8" fill="#111827" stroke="#EC65A8" stroke-width="1.5" opacity="1" stroke-dasharray="none"></rect><rect x="0" y="5" width="4" height="40" rx="2" fill="#EC65A8" opacity="1"></rect><text x="12" y="18" font-size="10.5" font-weight="800" fill="#EC65A8" opacity="1">COSI 233a</text><text x="12" y="31" font-size="9.5" fill="#c3d5ea" opacity="1">Discourse and Dialog</text><rect x="0" y="0" width="190" height="50" rx="8" fill="transparent"></rect></g></g></svg>
+  </div>
+  <div class="panel" id="panel">
+    <div class="panel-inner" id="panel-inner"></div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="leg-section">
+    <span class="leg-title">Click a course</span>
+    <div class="li"><div class="lsolid" style="background:#e5e7eb"></div><span>Prerequisite path</span></div>
+    <div class="li"><div class="ldash" style="border-top:2px dashed #e5e7eb"></div><span>One-of (OR)</span></div>
+    <div class="li"><div class="lrect" style="background:#e5e7eb;opacity:.8"></div><span>Required courses</span></div>
+    <div class="li"><div class="lrect" style="background:#A39475"></div><span>Direct unlocks</span></div>
+  </div>
+</div>
+
+<div class="tip" id="tip" style="left: 873px; top: 127px; display: none;"><div class="tip-c" id="tip-c">COSI 149b</div><div class="tip-n" id="tip-n">Practical ML with Big Data</div></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════════
+
+const TRACKS = {
+  core:      {label:'Core',               color:'#EC6565'},
+  theory:    {label:'Theory & Prog.',     color:'#657BEC'},
+  ai_ml:     {label:'AI / ML',            color:'#65ECA8'},
+  systems:   {label:'Systems',            color:'#ECBF65'},
+  sw_hci:    {label:'Software Dev & HCI', color:'#65D5EC'},
+  comp_ling: {label:'Comp. Linguistics',  color:'#EC65A8'},
+};
+
+// core: 'both' = BA & BS core | 'bs' = BS only | '' = not core
+// entry: true = entry elective (no prereq, not required for any degree)
+const COURSES = [
+  // ── No prerequisites ────────────────────────────────────
+  // CHANGED: 10a and 13a flagged as entry electives
+  {id:'10a',  code:'COSI 10a',  name:'Problem Solving in Python',           track:'theory',    pAnd:[],                     pOr:[],                          core:'',     entry:false, note:'No prerequisites.',                                                                      desc:'Introduces programming and core CS principles using Python, building skills in abstract reasoning, problem solving, and clean program design. For students with no prior programming background. Does not meet the requirements for the major or minor in Computer Science.', tags:['dl','sn']},
+  {id:'12b',  code:'COSI 12B',  name:'Advanced Programming Techniques in Java',        track:'theory',    pAnd:[],                     pOr:[],                          core:'both', entry:false, note:'No prerequisites.',                                                                      desc:'Studies advanced programming using Java, covering software engineering concepts, object-oriented design, design patterns, and professional best practices. A required foundation course for more advanced study.', tags:['dl','sn','wi']},
+  {id:'13a',  code:'COSI 13a',  name:'Introduction to Programming w/ Data', track:'theory',    pAnd:[],                     pOr:[],                          core:'',     entry:false, note:'No prerequisites.',                                                                      desc:'Introduces students with little or no programming experience to fundamental methods for organizing and transforming data, building skills in data organization and algorithmic reasoning. Does not meet the requirements for the major or minor in Computer Science.', tags:['sn']},
+  {id:'21a',  code:'COSI 21a',  name:'Data Structures & Fundamentals',      track:'theory',    pAnd:['12b'],                pOr:[],                          core:'both', entry:false, note:'COSI 12b',                                                                               desc:'Covers the design and analysis of algorithms and the data structures used to organize and manipulate data efficiently, including algorithm design strategies and computational complexity.', tags:['dl','sn']},
+  {id:'29a',  code:'COSI 29a',  name:'Discrete Structures',                 track:'theory',    pAnd:[],                     pOr:[],                          core:'both', entry:false, note:'No prerequisites listed.',                                                               desc:'Covers discrete mathematics topics used in computer science, including graphs and matrices, logic and induction, number theory, counting and recurrence relations, and discrete probability.', tags:['qr','sn']},
+  {id:'108a', code:'COSI 108a', name:'Designing and Analyzing Games',       track:'sw_hci',    pAnd:[],                     pOr:[],                          core:'',     entry:false, note:'No prerequisites listed.',                                                               desc:'Introduces the fundamentals of game design, mechanics, goals, rules, and themes, through hands-on prototyping, playtesting, and iterative critique.', tags:['sn']},
+
+  // ── Requires level-0 courses ────────────────────────────
+  {id:'101a', code:'COSI 101a', name:'Fundamentals of Artificial Intelligence', track:'ai_ml', pAnd:['21a'],              pOr:[],                          core:'',     entry:false, note:'COSI 21a',                                                                               desc:'Surveys core AI techniques including problem solving, planning, natural language processing, knowledge representation, and computer vision, with an introduction to Lisp and heuristic programming.', tags:['sn']},
+  {id:'103a', code:'COSI 103a', name:'Fundamentals of Software Engineering',track:'sw_hci',    pAnd:['12b'],              pOr:[],                          core:'',     entry:false, note:'COSI 12b',                                                                               desc:'Covers the design and construction of large software systems using modern engineering practices, including object-oriented design, test-driven development, and project management.', tags:['sn']},
+  {id:'104a', code:'COSI 104a', name:'Introduction to Machine Learning',    track:'ai_ml',     pAnd:['12b'],              pOr:[],                          core:'',     entry:false, note:'COSI 12b',                                                                               desc:'Introduces core machine learning techniques such as regression, decision trees, neural networks, and clustering, with hands-on experience building and evaluating models.', tags:['sn']},
+  {id:'106b', code:'COSI 106b', name:'Automation in Software Development',  track:'sw_hci',    pAnd:['21a'],              pOr:[],                          core:'',     entry:false, note:'COSI 21a',                                                                               desc:'Surveys how automation, from classical tools to modern AI-driven approaches, shapes code generation, testing, debugging, and maintenance, along with its trade-offs and human impact.', tags:['sn']},
+  {id:'107a', code:'COSI 107a', name:'Introduction to Computer Security',   track:'sw_hci',    pAnd:['12b'],              pOr:[],                          core:'',     entry:false, note:'COSI 12b',                                                                               desc:'Introduces foundational computer and network security concepts, including application security, cryptography, secure web communication, and data privacy, through analysis of real-world systems.', tags:[]},
+  {id:'109a', code:'COSI 109A', name:'Introduction to Generative Artificial Intelligence', track:'ai_ml', pAnd:[], pOr:['10a','12b','13a'], core:'', entry:false, note:'COSI 10a, 12b, or 13a', desc:'Offers a comprehensive introduction to generative artificial intelligence (Gen AI) for students with some programming experience, providing a technical overview of the interdisciplinary methods required to construct and use Gen AI systems. Gen AI is discussed in the context of both past and present methods for AI and explored from the perspectives of users and system developers. The course readings cover past and current events related to AI and its impact. Ethical considerations are discussed throughout, and the course concludes with an exploration of the impacts of Gen AI systems on society and possible futures for AI. Students will learn to build and experiment with each of the major components of Gen AI systems (prompts, tools, and functions, etc.) on top of existing large language models. Students will complete a substantial final project demonstrating mastery of Gen AI systems. Usually offered every year.', tags:[]},
+  {id:'114a', code:'COSI 114a', name:'Fundamentals of NLP I',               track:'comp_ling', pAnd:['12b'],              pOr:[],                          core:'',     entry:false, note:'COSI 12b',                                                                               desc:'Introduces the computational properties of natural language and the algorithms and machine learning methods used to process it, including text classification and language modeling.', tags:['dl','sn']},
+  {id:'116a', code:'COSI 116a', name:'Information Visualization',           track:'sw_hci',    pAnd:['12b'],              pOr:[],                          core:'',     entry:false, note:'COSI 12b',                                                                               desc:'Introduces principles and techniques for creating effective visual representations of data, covering visual encoding, human perception, and hands-on visualization in Tableau, Python, and JavaScript.', tags:[]},
+  {id:'119a', code:'COSI 119a', name:'Autonomous Robotics',                 track:'ai_ml',     pAnd:['21a'],              pOr:[],                          core:'',     entry:false, note:'COSI 21a',                                                                               desc:'Explores core questions in robotics, perception, localization, planning, and control, through hands-on work with the Robot Operating System and real robots. (Instructor permission can substitute for the prerequisite.)', tags:['sn']},
+  {id:'120a', code:'COSI 120a', name:'Topics in Computer Systems',          track:'systems',   pAnd:['21a'],              pOr:[],                          core:'',     entry:false, note:'COSI 21a',                                                                               desc:'A rotating topics course exploring advanced areas of computer systems; content and prerequisites vary by offering.', tags:['sn']},
+  // CHANGED: 121b is BS-only core
+  {id:'121b', code:'COSI 121b', name:'Structure & Interpretation of Prog.', track:'theory',    pAnd:['21a','29a'],        pOr:[],                          core:'bs',   entry:false, note:'COSI 21a and COSI 29a',                                                                  desc:'Introduces programming methodology and how programming languages work, covering functional and object-oriented programming, interpreters, and programming language design.', tags:['sn']},
+  {id:'122a', code:'COSI 122A', name:'Computer Architecture', track:'systems', pAnd:['12b'], pOr:[], core:'', entry:false, note:'COSI 12b', desc:'Explores the internal organization and operation of modern computer systems, from binary data representation to the execution of high-level programs on contemporary hardware. Students develop a systems-level understanding of the interaction between hardware and software, memory management, and performance optimization, while learning why computer architecture is essential for building efficient, reliable, and high-performance computing systems. Usually offered every year.', tags:[]},
+  {id:'125a', code:'COSI 125a', name:'Human-Computer Interaction',          track:'sw_hci',    pAnd:['12b'],              pOr:[],                          core:'',     entry:false, note:'COSI 12b',                                                                               desc:'Covers the theory and practice of designing and testing user interfaces, interaction styles, and adaptive systems, with hands-on lab work in HCI techniques.', tags:['oc','sn']},
+  {id:'127b', code:'COSI 127b', name:'Database Management Systems',         track:'systems',   pAnd:['21a','29a'],        pOr:[],                          core:'',     entry:false, note:'COSI 21a and COSI 29a',                                                                  desc:'Covers the structure and design of database systems, including relational and object-oriented models, query languages, optimization, and concurrency control.', tags:['sn']},
+  {id:'128a', code:'COSI 128a', name:'Introduction to Computer Networking', track:'systems',   pAnd:['21a'],              pOr:[],                          core:'',     entry:false, note:'COSI 21a',                                                                               desc:'Introduces the principles and practices of computer networking, including data communication, network architectures, and modern protocols.', tags:['sn']},
+  // CHANGED: 130a is BS-only core
+  {id:'130a', code:'COSI 130a', name:'Theory of Computation',               track:'theory',    pAnd:['29a'],              pOr:[],                          core:'bs',   entry:false, note:'COSI 29a or equivalent',                                                                 desc:'Introduces the theory of computation, covering automata, formal languages, Turing machines, undecidability, and computational complexity.', tags:['sn']},
+  // CHANGED: 131a is BA+BS core
+  {id:'131a', code:'COSI 131a', name:'Fundamentals of Computer Systems',    track:'systems',   pAnd:['21a'],              pOr:[],                          core:'both', entry:false, note:'COSI 21a',                                                                               desc:'Covers the fundamental structure of computer systems, from hardware abstractions through machine and assembly language to operating system design.', tags:['dl','sn']},
+  {id:'143b', code:'COSI 143b', name:'Data Management for Data Science',    track:'systems',   pAnd:['21a'],              pOr:[],                          core:'',     entry:false, note:'COSI 21a',                                                                               desc:'An experiential course on ingesting, processing, analyzing, and visualizing large datasets, covering the tools and concepts behind data science pipelines.', tags:['sn']},
+  {id:'150a', code:'COSI 150a', name:'Compiler Design',                     track:'theory',    pAnd:['21a','29a'],        pOr:[],                          core:'',     entry:false, note:'COSI 21a and COSI 29a',                                                                  desc:'Covers the theory and practice of compiler design, including scanning, lexical analysis, parsing, semantic analysis, and code generation.', tags:['sn']},
+  {id:'153a', code:'COSI 153a', name:'Mobile and Web Development',          track:'sw_hci',    pAnd:['12b'],              pOr:[],                          core:'',     entry:false, note:'COSI 12b',                                                                               desc:'Covers the design of mobile applications, including device architecture, GUI APIs, location-aware computing, and space/time optimization for mobile devices.', tags:['sn']},
+  {id:'180a', code:'COSI 180a', name:'Algorithms',                          track:'theory',    pAnd:['21a','29a'],        pOr:[],                          core:'',     entry:false, note:'COSI 21a and COSI 29a',                                                                  desc:'Explores a wide range of algorithms for various computational problems, focusing on their fundamental design principles.', tags:['sn']},
+
+  // ── Requires level-1 courses ────────────────────────────
+  {id:'115b', code:'COSI 115b', name:'Fundamentals of NLP II',              track:'comp_ling', pAnd:['114a'],             pOr:[],                          core:'',     entry:false, note:'COSI 114a, plus math background (MATH 10a/b, 15a, 20a, or 22a)',                        desc:'Provides a deeper understanding of natural language understanding by computers and the theory and practice of computational linguistic systems. (Also requires a math background: one of LING 160b, MATH 10a, 10b, 15a, 20a, or 22a.)', tags:['dl','sn']},
+  {id:'112a', code:'COSI 112a', name:'Modal, Temporal & Spatial Logic',     track:'comp_ling', pAnd:[],                   pOr:['29a','121b'],              core:'',     entry:false, note:'One of: COSI 29a, COSI 121b, LING 130a, or PHIL 6a',                                   desc:'Examines formal logical systems, including modal, temporal, spatial, and dynamic logic, used in AI and linguistics, with a focus on modeling linguistic data. (LING 130a or PHIL 6a can also satisfy the prerequisite.)', tags:['sn']},
+  {id:'123a', code:'COSI 123a', name:'Statistical Machine Learning',        track:'ai_ml',     pAnd:['21a','104a'],       pOr:[],                          core:'',     entry:false, note:'COSI 21a, COSI 104a, MATH 8a, and MATH 22a or (MATH 15a + 20a)',                      desc:'Covers statistical methods and algorithms for learning from data, grounding students in the mathematics and technology behind modern machine learning research. (Also requires MATH 8a, and MATH 22a or MATH 15a + 20a.)', tags:['qr','sn']},
+  {id:'124a', code:'COSI 124a', name:'Information Extraction in NLP',       track:'comp_ling', pAnd:['114a'],             pOr:[],                          core:'',     entry:false, note:'COSI 114a',                                                                              desc:'Explores the theory, history, and implementation of systems that extract structured information from text, from early rule-based methods to modern neural and LLM-based approaches.', tags:['sn']},
+  {id:'126a', code:'COSI 126a', name:'Unsupervised Learning & Data Mining', track:'ai_ml',     pAnd:['21a','104a'],       pOr:[],                          core:'',     entry:false, note:'COSI 21a, COSI 104a, and MATH 15a or 22a',                                             desc:'Introduces unsupervised learning and data mining, including clustering, feature selection, and outlier detection, with exposure to advanced topics like autoencoders and self-supervised learning. (Also requires MATH 15a or 22a.)', tags:['oc','sn']},
+  {id:'132a', code:'COSI 132a', name:'Information Retrieval',               track:'comp_ling', pAnd:['21a'],              pOr:['114a'],                    core:'',     entry:false, note:'COSI 21a and (COSI 114a or strong Python skills)',                                      desc:'Covers the theory and practice of text retrieval, including indexing, retrieval models, evaluation, and web search, with a hands-on search-application project. (Strong Python skills can substitute for COSI 114a.)', tags:['sn']},
+  {id:'135b', code:'COSI 135b', name:'Computational Semantics',             track:'comp_ling', pAnd:['121b'],             pOr:['10a','12b'],               core:'',     entry:false, note:'(COSI 10a or 12b or equivalent) AND (COSI 121b or LING 130a)',                         desc:'Covers computational approaches to the meaning of language, including question semantics, dialogue, entailment, and lexical semantics, building on first-order logic and lambda calculus. (LING 130a can also satisfy the COSI 121b requirement.)', tags:['sn']},
+  {id:'136a', code:'COSI 136a', name:'Automatic Speech Recognition',        track:'comp_ling', pAnd:['114a'],             pOr:[],                          core:'',     entry:false, note:'COSI 114a or instructor permission',                                                    desc:'Traces the evolution of automatic speech recognition from classical HMM-GMM models to modern neural network architectures for statistically modeling speech. (Instructor permission can substitute for the prerequisite.)', tags:['sn']},
+  {id:'137a', code:'COSI 137A', name:'Agentic Programming', track:'ai_ml', pAnd:[], pOr:['21a','109a','114a'], core:'', entry:false, note:'COSI 21a, COSI 109a, or COSI 114a, and graduate or advanced undergraduate standing in Computer Science', desc:'Introduces the design and development of autonomous AI agents using large language models. Topics include reasoning and planning, tool use, retrieval-augmented generation, memory, workflow orchestration, multi-agent systems, evaluation, and safety. Students build and evaluate agentic systems through programming assignments and a final project. Usually offered every year.', tags:[]},
+  {id:'141a', code:'COSI 141A', name:'System and Network Security',         track:'systems',   pAnd:['131a'],             pOr:[],                          core:'',     entry:false, note:'COSI 131a and working knowledge of Python and C',                                      desc:'Covers network and systems security, including cryptography, common attacks, and defenses, with hands-on exercises in assessing and implementing security solutions. (Also requires working knowledge of Python and C.)', tags:['sn']},
+  {id:'142a', code:'COSI 142a', name:'Embedded Systems Development',        track:'systems',   pAnd:['131a'],             pOr:[],                          core:'',     entry:false, note:'COSI 131a',                                                                              desc:'A project-based course on embedded systems development using Raspberry Pi, where students prototype embedded and IoT applications.', tags:['oc','sn','wi']},
+  {id:'146a', code:'COSI 146a', name:'Principles of Computer System Design',track:'systems',   pAnd:['131a'],             pOr:[],                          core:'',     entry:false, note:'COSI 131a',                                                                              desc:'Covers principles of designing and engineering computer systems, including modularity, naming, networks, security, fault tolerance, and performance, through case studies of real systems.', tags:['sn']},
+  {id:'147a', code:'COSI 147a', name:'Distributed Systems',                 track:'systems',   pAnd:['131a'],             pOr:[],                          core:'',     entry:false, note:'COSI 131a and C/C++/UNIX skills',                                                      desc:'Covers abstractions and techniques for designing distributed systems, including state sharing, storage, naming, fault tolerance, and scalability. (Also requires C/C++/UNIX skills.)', tags:['sn']},
+  {id:'159a', code:'COSI 159a', name:'Computer Vision',                     track:'ai_ml',     pAnd:['10a','104a'],       pOr:[],                          core:'',     entry:false, note:'COSI 10a and COSI 104a',                                                                desc:'Covers core computer vision topics such as object detection and tracking, image segmentation, image enhancement, 3D reconstruction, and image generation.', tags:['oc','sn','wi']},
+  {id:'165b', code:'COSI 165b', name:'Deep Learning',                       track:'ai_ml',     pAnd:['21a','104a'],       pOr:[],                          core:'',     entry:false, note:'COSI 21a, COSI 104a, MATH 8a, MATH 10a, (MATH 15a or 22a), Python proficiency',       desc:'Covers the core methods and algorithms behind deep learning, with hands-on work building and applying deep learning models. (Also requires MATH 8a, MATH 10a, MATH 15a or 22a, and Python proficiency.)', tags:['sn']},
+  {id:'166b', code:'COSI 166b', name:'Practicum in Computer Science',       track:'sw_hci',    pAnd:[],                   pOr:['104a','114a','107a','103a'],core:'',    entry:false, note:'At least one of: COSI 104a, COSI 114a, COSI 107a, or COSI 103a',                      desc:'A capstone course where students build a complex software system in small teams, applying modern software engineering practices like rapid prototyping and usability testing.', tags:['oc','sn']},
+  {id:'167a', code:'COSI 167a', name:'Advanced Data Systems',               track:'systems',   pAnd:['127b'],             pOr:[],                          core:'',     entry:false, note:'COSI 127b',                                                                              desc:'Explores the design of modern data systems, covering hardware and workload optimization, dynamic querying, and parallel query processing.', tags:['oc','sn']},
+
+  // ── Requires level-2 courses ────────────────────────────
+  {id:'144b', code:'COSI 144b', name:'Adv. Topics in Security & Privacy',   track:'systems',   pAnd:['131a'],             pOr:['107a','141a'],             core:'',     entry:false, note:'COSI 131a and (COSI 107a or COSI 141a)',                                                desc:'Explores advanced web security and privacy topics, including offensive techniques like XSS and SQL injection, corresponding defenses, and privacy threats like tracking and fingerprinting.', tags:['sn']},
+  {id:'149b', code:'COSI 149b', name:'Practical ML with Big Data',          track:'ai_ml',     pAnd:['165b'],             pOr:[],                          core:'',     entry:false, note:'COSI 165b',                                                                              desc:'An experiential course applying machine learning techniques, regression, clustering, decision trees, and deep learning, to real industry and research problems.', tags:['sn']},
+
+  // ── Graduate-level courses ───────────────────────────────
+  {id:'212b', code:'COSI 212b', name:'Interactive Machine Learning Systems', track:'ai_ml',     pAnd:['21a','104a','116a'],pOr:[],                          core:'',     entry:false, note:'COSI 21a, COSI 104a, and COSI 116a',                                                    desc:'Explores recent progress in interactive machine learning systems, covering research literature, modern ML/database/systems tools, and hands-on tool-building, culminating in a final project.', tags:['sn']},
+  {id:'217b', code:'COSI 217B', name:'System Design for Machine Learning and Natural Language Processing', track:'ai_ml', pAnd:[], pOr:['115b','123a','165b'], core:'', entry:false, note:'At least one of the following: COSI 115b, COSI 123a, or COSI 165b', desc:'', tags:[]},
+  {id:'230b', code:'COSI 230B', name:'Natural Language Annotation for Machine Learning',  track:'comp_ling', pAnd:[],                  pOr:['115b'],                    core:'',     entry:false, note:'COSI 115b (or LING 131a, or COSI 114a with concurrent enrollment in COSI 115b)',        desc:'Covers corpus linguistics and the annotation of language data for machine learning, where students build, train, test, and revise their own corpus.', tags:['sn']},
+  {id:'231a', code:'COSI 231a', name:'Adv. ML Methods for NLP I',          track:'comp_ling', pAnd:['115b'],             pOr:[],                          core:'',     entry:false, note:'COSI 115b',                                                                              desc:'An introductory graduate course covering linear and neural machine learning methods for NLP, including text classification, sequence labeling, and parsing.', tags:['sn']},
+  {id:'232b', code:'COSI 232b', name:'Adv. ML Methods for NLP II',         track:'comp_ling', pAnd:['231a'],             pOr:[],                          core:'',     entry:false, note:'COSI 231a',                                                                              desc:'An advanced graduate course covering state-of-the-art NLP techniques, including large language models, fine-tuning, transfer learning, and few-shot learning.', tags:['sn']},
+  {id:'233a', code:'COSI 233a', name:'Discourse and Dialog',               track:'comp_ling', pAnd:['231a'],             pOr:[],                          core:'',     entry:false, note:'COSI 231a',                                                                              desc:'Explores approaches to dialog management in interactive systems, covering symbolic and statistical methods and culminating in building a dialog manager.', tags:[]},
+];
+
+// ═══════════════════════════════════════════════════════════
+//  LAYOUT
+// ═══════════════════════════════════════════════════════════
+
+const cMap = {};
+COURSES.forEach(c => cMap[c.id] = c);
+
+function calcLevel(id, memo={}) {
+  if (id in memo) return memo[id];
+  const c = cMap[id];
+  if (!c) return memo[id] = 0;
+  const all = [...c.pAnd, ...c.pOr];
+  if (!all.length) return memo[id] = 0;
+  const max = all.reduce((m,pid) => Math.max(m, cMap[pid] ? calcLevel(pid, memo) : 0), 0);
+  return memo[id] = max + 1;
+}
+
+const lvlMemo = {};
+COURSES.forEach(c => { c.level = calcLevel(c.id, lvlMemo); });
+
+const TORDER = Object.keys(TRACKS);
+const byLevel = {};
+COURSES.forEach(c => (byLevel[c.level] = byLevel[c.level] || []).push(c));
+
+// Sort within levels: entry electives last, then by track, then by code
+Object.values(byLevel).forEach(g =>
+  g.sort((a,b) => {
+    if (a.entry !== b.entry) return a.entry ? 1 : -1; // entry electives at bottom
+    const dt = TORDER.indexOf(a.track) - TORDER.indexOf(b.track);
+    return dt || a.code.localeCompare(b.code);
+  })
+);
+
+const COL_W=230, NW=190, NH=50, GAP=7, PX=30, PY=20;
+const ROW = NH + GAP;
+
+Object.entries(byLevel).forEach(([lvl,g]) =>
+  g.forEach((c,i) => { c.x=PX + +lvl*COL_W; c.y=PY + i*ROW; c.w=NW; c.h=NH; })
+);
+
+const maxLvl  = Math.max(...COURSES.map(c=>c.level));
+const maxRows = Math.max(...Object.values(byLevel).map(g=>g.length));
+const SVG_W   = PX*2 + NW + maxLvl*COL_W;
+const SVG_H   = PY + maxRows*ROW + PY;
+
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+
+let selId=null, activeTrack='all', query='', degreeView='';
+
+// Which IDs are in each degree path
+const BA_CORE = new Set(['12b','21a','29a','131a']);
+const BS_CORE = new Set(['12b','21a','29a','131a','121b','130a']);
+
+function inDegree(id) {
+  if (!degreeView) return true;
+  if (degreeView==='ba') return BA_CORE.has(id);
+  if (degreeView==='bs') return BS_CORE.has(id);
+  return true;
+}
+
+function prereqSet(id) {
+  const s=new Set();
+  const walk=cid=>{const c=cMap[cid];if(!c)return;[...c.pAnd,...c.pOr].forEach(pid=>{if(!s.has(pid)){s.add(pid);walk(pid);}});};
+  walk(id); return s;
+}
+function directUnlockSet(id) {
+  const s = new Set();
+  COURSES.forEach(c => { if ([...c.pAnd,...c.pOr].includes(id)) s.add(c.id); });
+  return s;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SVG HELPERS
+// ═══════════════════════════════════════════════════════════
+
+const NS='http://www.w3.org/2000/svg';
+const mk=(tag,a,p)=>{const e=document.createElementNS(NS,tag);if(a)for(const[k,v]of Object.entries(a))e.setAttribute(k,v);p&&p.appendChild(e);return e;};
+const tx=(s,a,p)=>{const e=mk('text',a,p);e.textContent=s;return e;};
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════════
+
+const gsvg=document.getElementById('gsvg');
+gsvg.setAttribute('width',SVG_W);
+gsvg.setAttribute('height',SVG_H);
+
+function render() {
+  gsvg.innerHTML='';
+  const pre = selId ? prereqSet(selId) : new Set();
+  const dir = selId ? directUnlockSet(selId) : new Set();
+
+  // Markers
+  const defs=mk('defs',{},gsvg);
+  const addArr=(id,color)=>{
+    const m=mk('marker',{id,markerWidth:9,markerHeight:9,refX:7,refY:3,orient:'auto',markerUnits:'userSpaceOnUse'},defs);
+    mk('path',{d:'M0,0 L0,6 L8,3 z',fill:color},m);
+  };
+  addArr('a-dim','#151f35'); addArr('a-def','#2a3d5e');
+  addArr('a-pre','#e5e7eb'); addArr('a-unl','#A39475');
+
+  // Visible set
+  const vis=COURSES.filter(c=>{
+    if(activeTrack==='core'&&c.core==='')return false;
+    else if(activeTrack!=='all'&&activeTrack!=='core'&&c.track!==activeTrack)return false;
+    if(query&&!c.code.toLowerCase().includes(query)&&!c.name.toLowerCase().includes(query))return false;
+    return true;
+  });
+  const visByLvl = {};
+  vis.forEach(c => (visByLvl[c.level] = visByLvl[c.level] || []).push(c));
+  Object.values(visByLvl).forEach(g => g.sort((a,b) => {
+    const dt = TORDER.indexOf(a.track) - TORDER.indexOf(b.track);
+    return dt || a.code.localeCompare(b.code);
+  }));
+  Object.entries(visByLvl).forEach(([lvl,g]) => g.forEach((c,i) => {
+    c.x = PX + +lvl*COL_W;
+    c.y = PY + i*ROW;
+  }));
+  const visMaxLvl  = vis.length ? Math.max(...vis.map(c=>c.level)) : 0;
+  const visMaxRows = Math.max(1,...Object.values(visByLvl).map(g=>g.length));
+  gsvg.setAttribute('width',  PX*2+NW+visMaxLvl*COL_W);
+  gsvg.setAttribute('height', PY+visMaxRows*ROW+PY);
+
+  const visSet=new Set(vis.map(c=>c.id));
+
+  // Edges
+  const edgeG=mk('g',{},gsvg);
+  const drawEdge=(fid,tid,isOr)=>{
+    if(!visSet.has(fid)||!visSet.has(tid))return;
+    const f=cMap[fid],t=cMap[tid];
+    const x1=f.x+f.w,y1=f.y+f.h/2,x2=t.x,y2=t.y+t.h/2;
+    const span=x2-x1,cp=Math.max(span*.44,28);
+    const d=`M${x1},${y1} C${x1+cp},${y1} ${x2-cp},${y2} ${x2},${y2}`;
+    let stroke,op,sw,marker;
+    if(!selId){stroke='#243350';op=.75;sw=1.2;marker='a-def';}
+    else{
+      const fP=pre.has(fid),tP=pre.has(tid),fS=fid===selId,tS=tid===selId;
+      if((fP||fS)&&(tP||tS)){stroke='#e5e7eb';op=.9;sw=2;marker='a-pre';}
+      else if(fS&&dir.has(tid)){stroke='#A39475';op=.85;sw=1.6;marker='a-unl';}
+      else{stroke='#0f1725';op=.6;sw=.8;marker='a-dim';}
+    }
+    mk('path',{d,fill:'none',stroke,'stroke-width':sw,'stroke-opacity':op,'marker-end':`url(#${marker})`,'stroke-dasharray':isOr?'5,3':'none'},edgeG);
+  };
+  COURSES.forEach(c=>{c.pAnd.forEach(p=>drawEdge(p,c.id,false));c.pOr.forEach(p=>drawEdge(p,c.id,true));});
+
+  // Nodes
+  const nodeG=mk('g',{},gsvg);
+  vis.forEach(c=>{
+    const tk=TRACKS[c.track];
+    const iS=selId===c.id, iP=pre.has(c.id), isDir=dir.has(c.id);
+    const degDim = !selId && degreeView && !inDegree(c.id);
+    const dim = (selId&&!iS&&!iP&&!isDir) || degDim;
+    const dimOpacity = degDim ? 0.18 : 0.14;
+
+    const g=mk('g',{transform:`translate(${c.x},${c.y})`,'data-id':c.id,style:'cursor:pointer'},nodeG);
+
+    let bg,bd,bw,dashArr;
+    dashArr = c.entry ? '5,3' : 'none';
+
+    if(iS)                         { bg='#2a2e38'; bd='#e5e7eb'; bw=2.5; }
+    else if(iP)                    { bg='#1c2028'; bd='#e5e7eb'; bw=2;   }
+    else if(isDir)                 { bg='#25211b'; bd='#A39475'; bw=2;   }
+    else                           { bg='#111827'; bd=tk.color;  bw=1.5; }
+
+    mk('rect',{x:0,y:0,width:c.w,height:c.h,rx:8,fill:bg,stroke:bd,'stroke-width':bw,opacity:dim?dimOpacity:1,'stroke-dasharray':dashArr},g);
+    mk('rect',{x:0,y:5,width:4,height:c.h-10,rx:2,fill:c.entry?'#4b5563':tk.color,opacity:dim?dimOpacity:1},g);
+
+    const tc=iS?'#f8fafc':iP?'#e5e7eb':isDir?'#C4B79D':tk.color;
+    tx(c.code,{x:12,y:18,'font-size':10.5,'font-weight':800,fill:tc,opacity:dim?.2:1},g);
+    const nm=c.name.length>27?c.name.slice(0,26)+'…':c.name;
+    tx(nm,{x:12,y:31,'font-size':9.5,fill:dim?'#1a2540':'#c3d5ea',opacity:dim?.2:1},g);
+    const dtags=c.tags.filter(t=>['dl','oc','wi'].includes(t));
+    if(dtags.length) tx(dtags.join('·').toUpperCase(),{x:12,y:44,'font-size':7.5,fill:'#8fa9c4',opacity:dim?.1:1},g);
+
+    // CORE text labels — no box, just text in track color
+    if(c.core==='both'&&!dim){
+      tx('CORE',   {x:c.w-8,y:16,'font-size':7.5,'font-weight':800,'text-anchor':'end',fill:tk.color,'letter-spacing':'.08em'},g);
+      tx('BA · BS',{x:c.w-8,y:26,'font-size':7,  'font-weight':700,'text-anchor':'end',fill:tk.color,'opacity':'.85'},g);
+    } else if(c.core==='bs'&&!dim){
+      tx('CORE',{x:c.w-8,y:16,'font-size':7.5,'font-weight':800,'text-anchor':'end',fill:tk.color,'letter-spacing':'.08em'},g);
+      tx('BS',   {x:c.w-8,y:26,'font-size':7,  'font-weight':700,'text-anchor':'end',fill:tk.color,'opacity':'.85'},g);
+    }
+
+    // Entry elective label
+    if(c.entry&&!dim){
+      tx('ELECTIVE',{x:c.w-6,y:c.h-5,'font-size':6.5,'font-weight':800,'text-anchor':'end',fill:'#4b5563'},g);
+    }
+
+    // Hit area
+    mk('rect',{x:0,y:0,width:c.w,height:c.h,rx:8,fill:'transparent'},g);
+    g.addEventListener('click',e=>{e.stopPropagation();selectCourse(c.id);});
+    g.addEventListener('mouseenter',e=>showTip(e,c));
+    g.addEventListener('mouseleave',hideTip);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SELECTION + DETAIL PANEL
+// ═══════════════════════════════════════════════════════════
+
+const TAG_LBL={dl:'Data Literacy',sn:'Natural Sciences',wi:'Writing Intensive',qr:'Quantitative Reasoning',oc:'Oral Communication'};
+
+function selectCourse(id){
+  if(selId===id){selId=null;closePanel();}else{selId=id;openPanel(id);}
+  render();
+}
+
+gsvg.addEventListener('click',()=>{if(selId){selId=null;closePanel();render();}});
+
+function openPanel(id){
+  const c=cMap[id],tk=TRACKS[c.track];
+  const pAll=[...new Set([...c.pAnd,...c.pOr])].map(pid=>cMap[pid]).filter(Boolean);
+  const unlocks=COURSES.filter(u=>[...u.pAnd,...u.pOr].includes(id));
+
+  // Degree membership display
+  let degHTML='';
+  if(c.core==='both'){
+    degHTML=`<div class="deg-pills">
+      <span class="deg-pill" style="background:#f59e0b22;color:#f59e0b;border:1px solid #f59e0b">★ BA Core</span>
+      <span class="deg-pill" style="background:#818cf822;color:#818cf8;border:1px solid #818cf8">★ BS Core</span>
+    </div>`;
+  } else if(c.core==='bs'){
+    degHTML=`<div class="deg-pills">
+      <span class="deg-pill" style="background:#818cf822;color:#818cf8;border:1px solid #818cf8">★ BS Core</span>
+    </div>`;
+  } else if(c.entry){
+    degHTML=`<div class="deg-pills">
+      <span class="deg-pill" style="background:#4b556322;color:#9ca3af;border:1px solid #4b5563">Entry Elective</span>
+    </div>`;
+  }
+
+  let h=`<button class="pclose" onclick="closePanelBtn()">✕</button>
+<div class="pbadge" style="background:${tk.color}22;color:${tk.color}">${tk.label}</div>
+<div class="pcode">${c.code}</div><div class="pname">${c.name}</div>
+${degHTML}
+<div class="ph">Description</div><div class="pnote">${c.desc}</div>`;
+
+  if(pAll.length){
+    h+=`<div class="ph">Prerequisite Courses</div>`;
+    pAll.forEach(p=>{
+      const pt=TRACKS[p.track],isOr=c.pOr.includes(p.id);
+      h+=`<div class="clink" onclick="selectCourse('${p.id}')"><div class="cdot" style="background:${pt.color}"></div><div><div class="ccode" style="color:${pt.color}">${p.code}${isOr?'<span class="ortag">(one-of)</span>':''}</div><div class="cname">${p.name}</div></div></div>`;
+    });
+  } else {
+    h+=`<div class="ph">Prerequisite Courses</div><div class="pnote">No prerequisites.</div>`;
+  }
+  if(unlocks.length){
+    h+=`<div class="ph">Required for (${unlocks.length} course${unlocks.length!==1?'s':''})</div>`;
+    unlocks.forEach(u=>{
+      const ut=TRACKS[u.track];
+      h+=`<div class="clink" onclick="selectCourse('${u.id}')"><div class="cdot" style="background:${ut.color}"></div><div><div class="ccode" style="color:${ut.color}">${u.code}</div><div class="cname">${u.name}</div></div></div>`;
+    });
+  }
+  const visibleTags = c.tags.filter(t=>['dl','oc','wi'].includes(t));
+  if(visibleTags.length){
+    h+=`<div class="ph">Course Attributes</div><div class="tagrow">`;
+    visibleTags.forEach(t=>{h+=`<span class="tag">${TAG_LBL[t]||t.toUpperCase()}</span>`;});
+    h+='</div>';
+  }
+  document.getElementById('panel-inner').innerHTML=h;
+  document.getElementById('panel').classList.add('open');
+}
+function closePanel(){document.getElementById('panel').classList.remove('open');}
+function closePanelBtn(){selId=null;closePanel();render();}
+
+// ═══════════════════════════════════════════════════════════
+//  TOOLTIP
+// ═══════════════════════════════════════════════════════════
+
+const tipEl=document.getElementById('tip'),tipC=document.getElementById('tip-c'),tipN=document.getElementById('tip-n');
+function showTip(e,c){tipC.textContent=c.code;tipN.textContent=c.name;tipEl.style.display='block';mvTip(e);}
+function hideTip(){tipEl.style.display='none';}
+function mvTip(e){tipEl.style.left=(e.clientX+12)+'px';tipEl.style.top=(e.clientY+8)+'px';}
+document.addEventListener('mousemove',e=>{if(tipEl.style.display!=='none')mvTip(e);});
+
+// ═══════════════════════════════════════════════════════════
+//  FILTERS & SEARCH
+// ═══════════════════════════════════════════════════════════
+
+function initFilters(){
+  const cont=document.getElementById('filters');
+  const add=(label,id,bg,color)=>{
+    const b=document.createElement('button');
+    b.className='fbtn'+(id==='all'?' on':'');
+    b.style.cssText=`background:${bg};color:${color}`;
+    b.textContent=label;
+    b.onclick=()=>{
+      document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      activeTrack=id;selId=null;closePanel();render();
+    };
+    cont.appendChild(b);
+  };
+  add('All','all','#1e2e4a','#7a98be');
+  Object.entries(TRACKS).forEach(([id,t])=>add(t.label,id,t.color+'22',t.color));
+}
+
+// NEW: Degree toggle
+document.querySelectorAll('.dbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.dbtn').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    degreeView=btn.dataset.deg;
+    selId=null;closePanel();render();
+  });
+});
+
+document.getElementById('search').addEventListener('input',e=>{
+  query=e.target.value.toLowerCase().trim();selId=null;render();
+});
+
+// ═══════════════════════════════════════════════════════════
+//  PAN / DRAG
+// ═══════════════════════════════════════════════════════════
+
+const scroll=document.getElementById('gscroll');
+let pan=false,px0,py0,sx0,sy0;
+scroll.addEventListener('mousedown',e=>{
+  if(e.target.closest('[data-id]'))return;
+  pan=true;px0=e.clientX;py0=e.clientY;sx0=scroll.scrollLeft;sy0=scroll.scrollTop;
+});
+document.addEventListener('mousemove',e=>{if(!pan)return;scroll.scrollLeft=sx0-(e.clientX-px0);scroll.scrollTop=sy0-(e.clientY-py0);});
+document.addEventListener('mouseup',()=>{pan=false;});
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+initFilters();
+render();
+</script>
+
+
+</body></html>

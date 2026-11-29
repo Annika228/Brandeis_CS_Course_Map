@@ -1,4 +1,3 @@
-
 import re
 
 
@@ -12,24 +11,23 @@ def normalize_text(text):
 
     return text.strip()
 
+COURSE_PATTERN = re.compile(
+    r"(?<![A-Za-z0-9])"
+    r"(?:(?P<dept>[A-Z]{2,5})\s*)?"
+    r"(?P<number>\d{1,3}[A-Za-z])"
+    r"(?![A-Za-z0-9])"
+)
+
 
 def extract_course_codes(text):
 
     if not text:
         return []
 
-    pattern = re.compile(
-        r"(?<![A-Z0-9])"
-        r"(?:(?P<dept>[A-Z]{2,5})\s*)?"
-        r"(?P<number>\d{1,3}[A-Z])"
-        r"(?![A-Z0-9])",
-        re.IGNORECASE
-    )
-
     courses = []
     last_department = None
 
-    for match in pattern.finditer(text):
+    for match in COURSE_PATTERN.finditer(text):
 
         department = match.group("dept")
         number = match.group("number")
@@ -107,8 +105,7 @@ def parse_prerequisites(text):
     if not courses:
         return unparsed_node(text)
 
-    # Handle "at least one of" and
-    # "one of the following"
+    # Handle "at least one of" and "one of the following"
 
     alternatives_match = re.search(
         r"(?:at least one of|one of the following)\s*:?",
