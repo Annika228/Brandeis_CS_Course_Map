@@ -18,7 +18,7 @@ The pipeline runs these stages in order:
 4. `make report` writes `backend/data/suggested_changes.md`.
 5. `make build` writes the approved map to `map/course_map.html`.
 
-The review step needs an editor. The workflow tries VS Code or the system opener; in a terminal environment, configure `VISUAL` or `EDITOR`.
+The review step needs an editor. 
 
 You can run a stage by itself with its matching `make` target. `make all` is an alias for the full pipeline, and `make test` runs the test suite.
 
