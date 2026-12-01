@@ -1,4 +1,4 @@
-.PHONY: scrape normalize review report build run test clean
+.PHONY: all scrape normalize review report build run test clean
 
 # 1. Fetch offered courses + prerequisites from the registrar
 scrape:
@@ -23,6 +23,9 @@ build:
 # All pipeline steps, in order
 run:
 	cd backend && python main.py run
+
+# Docker's default command uses this alias for the full pipeline.
+all: run
 
 test:
 	python -m pytest tests/ -v
