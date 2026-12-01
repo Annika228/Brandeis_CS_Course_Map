@@ -1,39 +1,52 @@
-# Brandeis CS Courses
+# Brandeis_CS_Courses
 
-This project combines an interactive COSI course map with a Python workflow that fetches course offerings and prerequisites, prepares proposed map changes for human review, and generates an updated HTML map.
+The Brandeis Course Map is extremely helpful for students to visualize the courses they want to take, and what is needed for their major or minor, as well as what courses are needed for any prerequisites they are interested in. Since it is easy to accidentally miss adding courses to the Brandeis Course Map, I created an automated tool which scrapes the Brandeis course catalog to extract the course information, provides it for human review, updates the HTML and creates a summary of it.
 
-## Run the workflow
+In short, it
+* Allows for adding new courses to be an easier process with less manual intervention
+    * Scrapes the course catalog 
+    * Creates a list of the courses offered and their prerequisites for manual review
+    * Once approved, it creates the changes to course_map.html
+    * Writes a summary `suggusted_changes.md`
 
-From the repository root, install the packages listed in `requirements.txt`, then run:
+## Usage
+
+Run commands from the repository root. Install the Python packages in `requirements.txt` first. The full pipeline is:
 
 ```sh
 make run
 ```
 
-The pipeline runs these stages in order:
+This runs the following stages in order:
 
-1. `make scrape` fetches the courses offered for the configured term.
+1. `make scrape` downloads the term's course listings and prerequisites.
 2. `make normalize` parses prerequisite text.
-3. `make review` opens `backend/data/review.txt`. Save and close the editor to continue. Suggestions left in the file are approved; remove a suggestion's entire block to skip it.
+3. `make review` opens `backend/data/review.txt` in an editor. Save and close it to continue; keep a suggestion to approve it or remove its entire block to skip it.
 4. `make report` writes `backend/data/suggested_changes.md`.
-5. `make build` writes the approved map to `map/course_map.html`.
+5. `make build` creates `map/course_map.html` with the approved changes. It uses `map/original/currentCourseMap.html` as the baseline and leaves that source file unchanged.
 
-The review step needs an editor. 
-
-You can run a stage by itself with its matching `make` target. `make all` is an alias for the full pipeline, and `make test` runs the test suite.
-
-To compare the generated map with its baseline in VS Code:
+ To view the changes from the original HTML to the generated fixes side by side in VS Code, run:
 
 ```sh
 code --diff map/original/currentCourseMap.html map/course_map.html
 ```
 
-## Map files
+You can run each stage separately with the corresponding `make` target. Run `make test` to execute the test suite. The review stage requires a GUI editor, or a terminal editor configured with `VISUAL` or `EDITOR`.
 
+### Updating For a New Semester
+To update it for future semesters, the files that need to be changs are:
+* `backend/config.py`'s "NOTE UPDATE THESE" section
+* `map/original/currentCourseMap.html` to be the current course map
+
+## Suggusted Feature
+While I was working on this project, I created a suggusted feature that:
+
+* Creates a highlighted options feature for courses offered next semester
+    * This is helpful because students are often confused about what courses are offered (which can only be seen through the course catalog or Workday) and how it fits into the wider scope of the computer science curriculum 
+
+In this repository, `map/suggusted_feature_course_map.html` provides the suggusted feature of having a button to highlight the currently offered courses next semester. 
+
+## Map files
 - `map/original/currentCourseMap.html` is the automation pipeline's baseline. The build leaves it unchanged.
 - `map/course_map.html` is generated from approved review decisions.
 - `map/suggusted_feature_course_map.html` is a separate prototype containing an Offered toggle. It is not currently used as the build baseline, so that UI feature is not included in `course_map.html` yet.
-
-## Updating for a new term
-
-Check `DEFAULT_TERM` and `SUBJECT` in `backend/config.py` and update them when needed. Review the baseline map before running the pipeline for a new term.
